@@ -1,0 +1,15 @@
+[package]
+name = "lanju"
+version = "0.1.0"
+description = "Sticky Widget - keep one short reminder on the Android home screen"
+edition = "2021"
+
+[lib]
+name = "lanju_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
