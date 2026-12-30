@@ -1,5 +1,7 @@
 # Sticky Widget (LanJu)
 
+Repository: https://github.com/jisip-sketch/lanju-sticky-widget (main branch).
+
 Android app scaffold for the PRO 3 / PRO 3L core workflow:
 
 Open app > enter or edit note > Save > confirmation > view saved note in home-screen widget.
