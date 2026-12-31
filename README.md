@@ -1,4 +1,4 @@
-# Sticky Widget (LanJu)
+# Sticky Widget
 
 Repository: https://github.com/jisip-sketch/lanju-sticky-widget (main branch).
 
