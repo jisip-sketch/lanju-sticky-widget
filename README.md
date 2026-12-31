@@ -69,6 +69,7 @@ adb install -r src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-u
 4. Check the lock-screen notification. Tap it to open the link.
 5. Save a spaces-only note and check that the error shows and the old note stays.
 6. Enter a bad link such as `not a link` and check the link error.
+7. Clear the app data, save a note and tap "Don't allow" on the notification prompt. Check that the saved screen shows the notifications-off notice and the widget still shows the note.
 
 ## Widget design
 
@@ -90,6 +91,7 @@ Modern Android phones do not allow third-party home-screen widgets on the lock s
 
 - It saves the note as a public notification. This shows the note on the lock screen on phones. The notification has the subtext "Shown on lock screen". Android 13 and newer asks for notification permission on the first save.
 - The widget also declares `keyguard` support (`android:widgetCategory="home_screen|keyguard"`). This works only on devices that still support lock-screen widgets, such as some tablets.
+- If the user denies the notification prompt, or turns notifications off in Settings, the note still saves to the widget. The saved screen then shows: "Saved. Notifications are off, so the note cannot show on the lock screen. Allow notifications in the phone Settings to turn it on." The notice comes back from the `LanJuWidget` bridge through `window.__stickyNotifyPermission`.
 
 ## Limits
 

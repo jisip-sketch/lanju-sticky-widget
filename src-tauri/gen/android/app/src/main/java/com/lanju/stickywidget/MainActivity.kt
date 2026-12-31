@@ -2,6 +2,8 @@ package com.lanju.stickywidget
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.NotificationManager
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -19,12 +21,26 @@ class MainActivity : TauriActivity() {
 
   override fun onWebViewCreate(webView: WebView) {
     super.onWebViewCreate(webView)
-    webView.addJavascriptInterface(WidgetBridge(this), "LanJuWidget")
+    webView.addJavascriptInterface(WidgetBridge(this, webView), "LanJuWidget")
   }
 }
 
 // Bridge for window.LanJuWidget.setNote(noteText, url) and openUrl(url).
-class WidgetBridge(private val activity: MainActivity) {
+class WidgetBridge(private val activity: MainActivity, private val webView: WebView) {
+  // Tells the app screen whether the lock-screen note can show.
+  private fun sendNotifyState(allowed: Boolean) {
+    webView.post {
+      webView.evaluateJavascript(
+        "window.__stickyNotifyPermission && window.__stickyNotifyPermission($allowed)",
+        null
+      )
+    }
+  }
+
+  private fun notificationsAllowed(): Boolean =
+    (activity.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
+      .areNotificationsEnabled()
+
   @SuppressLint("SetTextI18n")
   @JavascriptInterface
   fun setNote(noteText: String, url: String) {
@@ -33,14 +49,18 @@ class WidgetBridge(private val activity: MainActivity) {
         activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
         PackageManager.PERMISSION_GRANTED
       if (needed) {
-        activity.requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS)) { granted ->
+        activity.requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS)) { _ ->
           StickyWidgetProviderWidget.saveNoteWithoutNotify(activity, noteText, url)
-          if (granted == true) {
+          val allowed = activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED && notificationsAllowed()
+          if (allowed) {
             StickyWidgetProviderWidget.showLockScreenNote(activity, noteText, url)
           }
+          sendNotifyState(allowed)
         }
       } else {
         StickyWidgetProviderWidget.saveNote(activity, noteText, url)
+        sendNotifyState(notificationsAllowed())
       }
     }
   }

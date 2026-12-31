@@ -18,6 +18,7 @@ let draft = "";
 let draftUrl = "";
 let error = "";
 let status = "";
+let notice = "";
 
 const ICON_NOTE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22" aria-hidden="true"><path d="M15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h9l7-7V5a2 2 0 0 0-2-2Z"/><path d="M14 21v-5a2 2 0 0 1 2-2h5"/><path d="M8 8h8"/><path d="M8 12h5"/></svg>`;
 const ICON_GLOBE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z"/></svg>`;
@@ -144,6 +145,11 @@ function savedScreen(note: SavedNote): string {
           : `<p class="mt-4 rounded-2xl border border-dashed border-base-300 p-3 text-xs text-base-content/50">No bookmark link saved.</p>`
       }
       <button id="edit-note" class="btn btn-primary w-full rounded-2xl mt-4">Edit note</button>
+      ${
+        notice
+          ? `<p id="notify-notice" class="mt-4 rounded-2xl border border-warning/50 bg-warning/10 p-3 text-sm leading-relaxed text-base-content/80" role="alert">${escapeHtml(notice)}</p>`
+          : ""
+      }
     </section>
     <div class="mt-4 flex gap-2 rounded-2xl bg-base-200/70 p-4 text-xs leading-relaxed text-base-content/65">
       ${ICON_TIP}
@@ -185,6 +191,7 @@ async function onSave() {
   draft = "";
   draftUrl = "";
   error = "";
+  notice = "";
   const pushed = await pushNoteToWidget(saved.noteText, saved.url);
   status = pushed
     ? ""
@@ -206,5 +213,15 @@ function onEdit() {
   saved = null;
   render();
 }
+
+// The Android bridge calls this after the notification permission check on Save.
+(
+  window as unknown as { __stickyNotifyPermission?: (allowed: boolean) => void }
+).__stickyNotifyPermission = (allowed: boolean) => {
+  notice = allowed
+    ? ""
+    : "Saved. Notifications are off, so the note cannot show on the lock screen. Allow notifications in the phone Settings to turn it on.";
+  if (saved !== null) render();
+};
 
 render();
